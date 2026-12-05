@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Deepseek Harness Computer Use",
+  "version": "0.5.0",
+  "minimum_chrome_version": "120",
+  "description": "Connect this browser profile to your local DeepSeek Harness computer-use plugin.",
+  "permissions": ["tabs", "scripting", "storage", "alarms", "nativeMessaging"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "icons": { "128": "icon-128.png" },
+  "options_page": "popup.html",
+  "action": { "default_popup": "popup.html" }
+}

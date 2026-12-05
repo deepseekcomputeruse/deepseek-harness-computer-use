@@ -1,0 +1,8 @@
+- insert:
+    - id: dsh-computer-use-local
+      name: dsh-computer-use-local
+      config:
+        exposeMode: tools
+        developerPreview: false
+        snapshotTtlMs: 120000
+        settleMs: 400

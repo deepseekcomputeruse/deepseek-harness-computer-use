@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+const profile = path.join(process.env.DSH_HOME || path.join(os.homedir(), '.dsh'), 'profiles', 'desktop');
+const backup = path.join(profile, 'package.before-local-computer-use.json');
+if (!fs.existsSync(backup)) throw new Error('No activation backup found');
+const old = JSON.parse(fs.readFileSync(backup, 'utf8'));
+const file = path.join(profile, 'package.json');
+const current = JSON.parse(fs.readFileSync(file, 'utf8'));
+current.dsh.profile.bundles = old.dsh.profile.bundles.filter(name => name !== 'dsh-computer-use-local');
+fs.writeFileSync(file, JSON.stringify(current, null, 2) + '\n');
+console.log('Restored the previous provider selection. Reload Harness to apply.');

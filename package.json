@@ -1,0 +1,106 @@
+{
+  "name": "dsh-computer-use-local",
+  "version": "0.1.0",
+  "description": "Local Windows computer-use plugin for DeepSeek Harness with visible pointer motion and a blue activity border.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./client": "./lib/update-client.js",
+    "./api": "./lib/api.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./assets/plugin-icon.png"
+  },
+  "files": [
+    "lib",
+    "native/Json.cs",
+    "native/Driver.cs",
+    "native/Program.cs",
+    "native/Overlay.cs",
+    "native/OverlayVisuals.cs",
+    "native/audio/Audio.csproj",
+    "native/audio/Program.cs",
+    "native/wgcfw/Capture.csproj",
+    "native/wgcfw/Program.cs",
+    "skills",
+    "assets/cover-whale-girl.png",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "README.en.md",
+    "assets/plugin-icon.png",
+    "assets/plugin-icon.svg",
+    "locale",
+    "NOTICE",
+    "scripts",
+    "test",
+    "integrations",
+    "native/NativeFiles.cs",
+    "native/BrowserConnector.cs"
+  ],
+  "scripts": {
+    "build": "node scripts/build-settings-ui.mjs && node lib/build.mjs",
+    "build:settings": "node scripts/build-settings-ui.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:native": "node scripts/test-native.mjs",
+    "preview:overlay": "node scripts/render-overlay-preview.mjs",
+    "measure:session": "node scripts/measure-session.mjs",
+    "build:icon": "node scripts/render-plugin-icon.mjs",
+    "prepare:office": "node scripts/prepare-office.mjs",
+    "prepare:browser": "node scripts/prepare-browser.mjs",
+    "package:chrome": "node scripts/package-chrome-extension.mjs"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml",
+      "platforms": [
+        "win32"
+      ]
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-primitives"
+      ]
+    }
+  },
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": ">=0.2.2-rc.3"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "computer-use",
+    "windows",
+    "uia",
+    "desktop-automation",
+    "wgc",
+    "accessibility",
+    "deepseek",
+    "ai-agent",
+    "gui-agent",
+    "桌面自动化",
+    "电脑操作"
+  ],
+  "license": "MIT",
+  "author": "STARDUSTLC666",
+  "contributors": ["deepseekcomputeruse"],
+  "repository": { "type": "git", "url": "https://github.com/deepseekcomputeruse/deepseek-harness-computer-use.git" },
+  "homepage": "https://deepseekcomputeruse.github.io/deepseek-harness-computer-use/",
+  "bugs": { "url": "https://github.com/deepseekcomputeruse/deepseek-harness-computer-use/issues" },
+  "os": [
+    "win32"
+  ],
+  "dependencies": {},
+  "packageManager": "pnpm@11.7.0",
+  "icon": "./assets/plugin-icon.png",
+  "private": true
+}

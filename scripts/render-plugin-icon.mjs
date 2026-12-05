@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { findCompiler } from '../lib/build-helper.mjs';
+fs.mkdirSync('artifacts', { recursive: true });
+const exe = path.resolve('artifacts/render-plugin-icon.exe');
+const icon = path.resolve('assets/plugin-icon.png');
+execFileSync(findCompiler(), ['/nologo', '/target:exe', '/out:' + exe, path.resolve('scripts/RenderPluginIcon.cs'), '/r:System.Drawing.dll'], { windowsHide: true });
+console.log(execFileSync(exe, [icon], { windowsHide: true, encoding: 'utf8' }));
+const file = 'lib/update-client.js';
+const source = fs.readFileSync(file, 'utf8');
+const pattern = /"iconData":"data:image\/(?:webp|png);base64,[^"]*"/g;
+if ([...source.matchAll(pattern)].length !== 1) throw new Error('Expected exactly one embedded plugin icon');
+fs.writeFileSync(file, source.replace(pattern, '"iconData":"data:image/png;base64,' + fs.readFileSync(icon).toString('base64') + '"'));

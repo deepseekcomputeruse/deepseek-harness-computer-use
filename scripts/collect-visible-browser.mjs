@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import {zstdDecompressSync} from 'node:zlib';
+const [sessionFile,turnText,traceFile,output]=process.argv.slice(2);
+if(!output)throw Error('Usage: collect-visible-browser.mjs <session> <turn> <performance.jsonl> <output.json>');
+const events=zstdDecompressSync(fs.readFileSync(sessionFile)).toString().trim().split('\n').map(JSON.parse),turn=Number(turnText);
+const start=events.find(e=>e.type==='turn/start'&&e.data.turn===turn),end=events.find(e=>e.type==='turn/end'&&e.data.turn===turn);
+if(!start||!end)throw Error('Selected turn has not completed');
+const selected=events.filter(e=>e.seq>=start.seq&&e.seq<=end.seq),calls=new Map(selected.filter(e=>e.type==='tool/call').map(e=>[e.data.callId,e.data.name]));
+const fixtureResults=selected.filter(e=>e.type==='tool/result'&&calls.get(e.data.message.toolCallId)==='computer_use_browser_fixture').map(e=>({seq:e.seq,error:e.data.message.isError,...JSON.parse(e.data.message.content[0].text)}));
+const records=fs.readFileSync(traceFile,'utf8').trim().split('\n').map(JSON.parse).filter(r=>r.startedAt>=start.time&&r.startedAt<=end.time);
+const nativeCounts={};for(const r of records)if(['click','press_key','type_text','scroll','activate_window'].includes(r.tool))nativeCounts[r.tool]=(nativeCounts[r.tool]??0)+1;
+const report={turn,elapsedMs:end.time-start.time,fixtureResults,nativeCounts,records:records.map(({tool,parentId,startedAt,elapsedMs,errorCode,phasesMs})=>({tool,parentId,startedAt,elapsedMs,...(errorCode?{errorCode}:{}),phasesMs})),note:'Real desktop operations dispatched through the normal plugin tool wrappers. No arguments, typed values, pairing keys or page contents are copied.'};
+fs.writeFileSync(output,JSON.stringify(report,null,2));console.log(JSON.stringify({elapsedMs:report.elapsedMs,fixtureResults,nativeCounts}));

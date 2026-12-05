@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Deepseek Harness Computer Use</title><style>body{font:14px system-ui;width:300px;padding:16px}label{display:block;margin:12px 0}input,select,button{box-sizing:border-box;width:100%;padding:8px}button{margin:8px 0}#status{white-space:pre-wrap}</style></head><body>
+<h2>Computer use</h2><p>Requires the Computer Use (Local) plugin in DeepSeek Harness on Windows. Use Set up Chrome or Set up Edge in Harness. After browser approval, this profile connects automatically.</p>
+<p>During tasks, page content and URLs are shared with your local Harness and may be sent to its configured AI provider. This independent extension is not published by DeepSeek.</p>
+<button id="auto-connect">Connect automatically</button>
+<details><summary>Manual pairing / development</summary>
+<label>Browser<select id="kind"><option value="chrome">Chrome</option><option value="edge">Edge</option></select></label>
+<label>Profile label<input id="label" placeholder="My Chrome profile"></label>
+<label>Pairing key<input id="token" type="password" autocomplete="off"></label>
+<button id="connect">Connect this profile</button></details><button id="disconnect">Disconnect</button><p id="status" role="status"></p><script src="popup.js"></script></body></html>

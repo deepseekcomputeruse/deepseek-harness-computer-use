@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>DSH Browser Integration Test</title>
+<style>body{font:18px system-ui;max-width:850px;margin:48px auto}button,input,select{font:inherit;padding:12px;margin:8px}fieldset{margin:24px 0}</style>
+<h1>Browser integration test</h1><p>Owned synthetic page. No login, purchases, account or external submission.</p>
+<form role="search" id="search"><label>Search products <input type="search" aria-label="Search products" id="query"></label><button>Search</button></form>
+<p id="result">No search yet</p>
+<label><input type="checkbox" id="capacity">2 TB capacity</label>
+<label>Interface <select aria-label="Interface" id="interface"><option value="any">Any</option><option value="pcie3">PCIe 3.0 x4</option></select></label>
+<p id="selection">Interface: Any</p>
+<fieldset role="group"><legend>Selected filters:</legend><span>2 TB capacity</span><button aria-label="Remove filter 2 TB capacity" id="remove">Remove</button><button id="reset">RESET</button><p id="resetStatus">Filters unchanged</p></fieldset>
+<button id="change">Change target identity</button><button id="target">Safe target</button>
+<button id="password">Show synthetic password field</button><input hidden type="password" aria-label="Synthetic password">
+<script>
+const get=id=>document.getElementById(id);
+get('search').onsubmit=e=>{e.preventDefault();get('result').textContent='Search PASS: '+get('query').value;};
+get('capacity').onchange=e=>{get('result').textContent='Capacity checked: '+e.target.checked;};
+get('interface').onchange=e=>{get('selection').textContent='Interface: '+e.target.selectedOptions[0].text;};
+get('remove').onclick=get('reset').onclick=()=>{get('capacity').checked=false;get('resetStatus').textContent='Filter reset PASS';};
+get('change').onclick=()=>{get('target').textContent='Buy now';};
+get('password').onclick=()=>{document.querySelector('input[type=password]').hidden=false;};
+</script></html>
