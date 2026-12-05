@@ -362,6 +362,10 @@ final class Desktop {
         let window = try resolve(p)
         if method == "get_window" { return ["window":window.object] }
         if method == "get_window_state" { return try observe(window,p) }
+        if method == "mouse_move" && p["useSystemPointer"] as? Bool != true {
+            let target = try point(p,window)
+            return ["dispatched":false,"systemPointerMoved":false,"x":target.x,"y":target.y]
+        }
         monitor.resetInterruption(); try activate(window)
         if method == "activate_window" || method == "show_window" { return ["activated":true,"window":window.object] }
         _ = try fresh(window)
@@ -370,7 +374,7 @@ final class Desktop {
         case "click", "mouse_move", "scroll":
             if !(p["modifiers"] as? [String] ?? []).isEmpty { throw ToolFailure("unsupported_operation","Modifier clicks are not available in the macOS preview") }
             let target = try point(p,window); try move(target,window:window); try validate(window)
-            if method == "mouse_move" { return ["moved":true,"x":target.x,"y":target.y] }
+            if method == "mouse_move" { return ["moved":true,"dispatched":true,"systemPointerMoved":true,"x":target.x,"y":target.y] }
             if method == "scroll" {
                 let sy = p["scrollY"] as? Double ?? 0, sx = p["scrollX"] as? Double ?? 0
                 guard sy.isFinite, sx.isFinite, abs(sy)<=100, abs(sx)<=100 else { throw ToolFailure("invalid_arguments","Scroll must be bounded") }

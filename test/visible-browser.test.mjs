@@ -3,15 +3,23 @@ import assert from 'node:assert/strict';
 import {createVisibleBrowser,browserWindow,pagePoint} from '../lib/visible-browser.js';
 
 const win={id:1,title:'Fixture - Google Chrome',app:{id:'chrome.exe'},bounds:{x:-100,y:20,width:1250,height:900}};
-function fixture(){
+function fixture(platform=process.platform){
   const calls=[],commands=[];let focused=true,wrongTitle=false,focusName="Search products";
   const plan={target:{label:'Search products',tag:'INPUT',type:'search'},viewport:{width:1000,height:600},rect:{x:100,y:100,width:200,height:40}};
   const state=()=>({window:{...win,title:wrongTitle?'Other - Google Chrome':win.title},clientBounds:{x:-100,y:20,width:1250,height:900},accessibility:{elements:[{index:1,role:'Edit',name:'Address and search bar',focused:focused&&focusName==='Address and search bar',x:0,y:50,width:700,height:30},{index:2,role:'Document',name:'Fixture',depth:5,x:-100,y:150,width:1250,height:750},{index:3,role:'Edit',name:'Search products',focused:focused&&focusName==='Search products',x:25,y:275,width:250,height:50}]}});
   const native=async(name,args)=>{calls.push({name,args});if(name==='click')focusName=args.element_index===1?'Address and search bar':'Search products';if(name==='list_windows')return {windows:[win]};if(name==='get_window_state')return state();return {typed:5};};
   const command=async(action,args)=>{commands.push({action,args});if(action==='prepare')return {title:'Fixture',tabId:7,windowId:10};if(action==='resolve')return plan;if(action==='after')return {tabId:7,observation:{title:'Fixture',pageToken:'next'}};throw Error('Unexpected browser mutation '+action);};
-  const run=createVisibleBrowser(native);
+  const run=createVisibleBrowser(native,{platform});
   return {calls,commands,plan,state,command,run:(action,args={},exec={})=>run({input:{action,args},client:{kind:'chrome'},command,exec}),setFocused:v=>focused=v,setWrongTitle:v=>wrongTitle=v};
 }
+
+test('Mac visible navigation uses Command shortcuts and the same real click/type path',async()=>{
+  const r=fixture('darwin');await r.run('open',{url:'https://fixture.test/'});
+  assert.deepEqual(r.calls.filter(c=>c.name==='press_key').map(c=>c.args.key),['Command+t','Command+a','Return']);
+  assert.equal(r.calls.filter(c=>c.name==='click').length,1);
+  assert.equal(r.calls.filter(c=>c.name==='type_text').length,1);
+  assert.deepEqual(r.commands.map(c=>c.action),['prepare','after']);
+});
 test('visible open clicks the address bar and types URL through native input, never browser navigation APIs',async()=>{
   const r=fixture(),result=await r.run('open',{url:'https://fixture.test/'});
   assert.equal(result.inputMode,'visible-desktop');assert.deepEqual(r.calls.map(c=>c.name),['list_windows','activate_window','get_window_state','press_key','get_window_state','click','get_window_state','press_key','type_text','press_key']);

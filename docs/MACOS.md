@@ -33,8 +33,20 @@ permissions to the host; diagnose the displayed identity rather than promising
 a specific permission row. Restart after granting permissions. Never disable
 Gatekeeper, SIP or TCC, and never grant permissions through automation.
 
-Use the existing plugin install/activation instructions from the repository, then
-the Set up Chrome (local install) / Set up Edge (local install) buttons. Native
+Use this development branch rather than the published Windows v0.1.0 archive:
+
+```sh
+git clone --branch macos-support https://github.com/deepseekcomputeruse/deepseek-harness-computer-use.git
+cd deepseek-harness-computer-use
+npm run build:settings
+npm test
+npm run test:mac
+dsh plugin --profile desktop add "$PWD"
+node scripts/activate.mjs
+```
+
+Restart Harness, then use the Set up Chrome (local install) / Set up Edge
+(local install) buttons. Native
 messaging manifests are written only into the current user's browser support
 directories. Browser extension installation still needs browser approval.
 
