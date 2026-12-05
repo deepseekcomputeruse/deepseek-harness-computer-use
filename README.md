@@ -2,6 +2,11 @@
 
 An independent browser companion and Windows desktop plugin for DeepSeek Harness.
 
+**Free and open source.** No project subscription or license payment is required.
+AI providers configured separately in Harness may charge for their services.
+
+Website: https://deepseekcomputeruse.github.io/deepseek-harness-computer-use/
+
 The Chrome extension supplies page information and target validation. The desktop
 plugin performs visible mouse movement, clicking and typing, displays a blue
 activity border, and applies app controls and sensitive-action safeguards.
@@ -13,7 +18,7 @@ the release packages are ready and tested.
 
 ## Getting started
 
-See [Setup](SETUP.md), [Privacy](PRIVACY.md), and [Support](SUPPORT.md).
+See [Setup](SETUP.md), [Privacy policy](PRIVACY.md), and [Support](SUPPORT.md).
 
 Requires Windows 10/11, a compatible DeepSeek Harness installation, and this
 project's Computer Use (Local) desktop companion. The extension does not work
