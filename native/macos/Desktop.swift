@@ -99,7 +99,7 @@ struct MacWindow {
     var identity: String { app.bundleURL?.path ?? app.bundleIdentifier ?? "" }
     var object: Object {
         ["id": Int(id), "title": title, "bounds": rectObject(bounds), "isVisible": true,
-         "app": ["id": identity, "executablePath": identity, "bundleId": app.bundleIdentifier ?? "", "name": app.localizedName ?? identity, "pid": Int(pid)]]
+         "app": ["id": identity, "executablePath": identity, "bundleId": app.bundleIdentifier ?? "", "name": app.localizedName ?? identity, "displayName": app.localizedName ?? identity, "pid": Int(pid)]]
     }
 }
 struct Snapshot {
@@ -150,7 +150,7 @@ final class Desktop {
             guard (row[kCGWindowLayer as String] as? Int) == 0,
                   let id = row[kCGWindowNumber as String] as? UInt32, let pid = row[kCGWindowOwnerPID as String] as? Int32,
                   let app = NSRunningApplication(processIdentifier: pid), pid != getpid(),
-                  let geometry = row[kCGWindowBounds as String] as? CFDictionary, let bounds = CGRect(dictionaryRepresentation: geometry), bounds.width > 20, bounds.height > 20 else { return nil }
+                  let geometry = row[kCGWindowBounds as String] as? [String: Any], let bounds = CGRect(dictionaryRepresentation: geometry as CFDictionary), bounds.width > 20, bounds.height > 20 else { return nil }
             return MacWindow(id: id, pid: pid, bounds: bounds, title: row[kCGWindowName as String] as? String ?? "", app: app)
         }
     }
@@ -211,7 +211,13 @@ final class Desktop {
         if let index = p["element_index"] as? Int {
             guard snap.elements.indices.contains(index), let r = axRect(snap.elements[index]),
                   let previousX = snap.summaries[index]["x"] as? CGFloat, let previousY = snap.summaries[index]["y"] as? CGFloat,
-                  abs(r.minX - previousX) < 2, abs(r.minY - previousY) < 2 else { throw ToolFailure("stale_element", "Target moved or is no longer accessible; observe again") }
+                  let previousWidth = snap.summaries[index]["width"] as? CGFloat, let previousHeight = snap.summaries[index]["height"] as? CGFloat,
+                  abs(r.minX - previousX) < 2, abs(r.minY - previousY) < 2, abs(r.width - previousWidth) < 2, abs(r.height - previousHeight) < 2,
+                  ax(snap.elements[index], kAXRoleAttribute) as? String == snap.summaries[index]["nativeRole"] as? String else { throw ToolFailure("stale_element", "Target moved or is no longer accessible; observe again") }
+            let subrole = ax(snap.elements[index], kAXSubroleAttribute) as? String ?? ""
+            guard !subrole.lowercased().contains("secure") else { throw ToolFailure("SENSITIVE_INPUT_HANDOFF", "Secure fields require manual user input") }
+            let name = (ax(snap.elements[index], kAXTitleAttribute) as? String).flatMap { $0.isEmpty ? nil : $0 } ?? ax(snap.elements[index], kAXDescriptionAttribute) as? String ?? ""
+            guard String(name.prefix(1000)) == snap.summaries[index]["name"] as? String else { throw ToolFailure("stale_element", "Target identity changed; observe again") }
             return try boundedPoint(CGPoint(x: r.midX, y: r.midY), window)
         }
         guard let px = p[x] as? Double, let py = p[y] as? Double, px.isFinite, py.isFinite else { throw ToolFailure("invalid_arguments", "Coordinates or an observed element are required") }
@@ -222,6 +228,7 @@ final class Desktop {
     }
     func boundedPoint(_ p: CGPoint, _ window: MacWindow) throws -> CGPoint {
         guard window.bounds.contains(p) else { throw ToolFailure("TARGET_OFFSCREEN", "Target is outside this window") }
+        guard windows().first(where: { $0.bounds.contains(p) })?.id == window.id else { throw ToolFailure("POINTER_TARGET_CHANGED", "A different visible window covers this point") }
         // AX hit-testing also refuses an obscuring window belonging to another app.
         var element: AXUIElement?
         if AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(), Float(p.x), Float(p.y), &element) == .success, let element {
@@ -282,7 +289,7 @@ final class Desktop {
             let roles = ["AXTextField":"Edit","AXTextArea":"Edit","AXSearchField":"Edit","AXWebArea":"Document","AXButton":"Button","AXCheckBox":"CheckBox","AXComboBox":"ComboBox","AXPopUpButton":"ComboBox","AXStaticText":"Text","AXGroup":"Group","AXWindow":"Window"]
             let name = (ax(el, kAXTitleAttribute) as? String).flatMap { $0.isEmpty ? nil : $0 } ?? ax(el, kAXDescriptionAttribute) as? String ?? ""
             let r = axRect(el) ?? .zero, role = roles[rawRole] ?? String(rawRole.dropFirst(2))
-            var row: Object = ["index":index,"role":role,"name":secure ? "Secure field (manual user input)" : String(name.prefix(1000)),"depth":depth,"focused":ax(el,kAXFocusedAttribute) as? Bool ?? false,"enabled":ax(el,kAXEnabledAttribute) as? Bool ?? true,"isPassword":secure,"x":r.minX,"y":r.minY,"width":r.width,"height":r.height]
+            var row: Object = ["index":index,"role":role,"nativeRole":rawRole,"name":secure ? "Secure field (manual user input)" : String(name.prefix(1000)),"depth":depth,"focused":ax(el,kAXFocusedAttribute) as? Bool ?? false,"enabled":ax(el,kAXEnabledAttribute) as? Bool ?? true,"isPassword":secure,"x":r.minX,"y":r.minY,"width":r.width,"height":r.height]
             if !secure, let value = ax(el,kAXValueAttribute) as? String { row["value"] = String(value.prefix(2000)) }
             var actions: CFArray?; AXUIElementCopyActionNames(el,&actions); row["actions"] = actions as? [String] ?? []
             retained.append(el); rows.append(row); tree.append(String(repeating:"  ",count:depth)+"[\(index)] \(role) \(row["name"] ?? "")")
@@ -345,6 +352,7 @@ final class Desktop {
             }; return ["icons":icons]
         case "launch_app":
             guard let name = p["app"] as? String, name.hasPrefix("/"), name.hasSuffix(".app"), MacRules.appAllowed(name), let bundle = Bundle(path:name), let id = bundle.bundleIdentifier, MacRules.appAllowed(id), (p["args"] as? [String] ?? []).isEmpty else { throw ToolFailure("hard_denied","Launch only an installed .app bundle without command-line arguments; then use visible input") }
+            try check(true)
             let sem = DispatchSemaphore(value:0); var launchError: Error?
             onMain { let configuration = NSWorkspace.OpenConfiguration(); configuration.activates = true; NSWorkspace.shared.openApplication(at:URL(fileURLWithPath:name),configuration:configuration) { _,error in launchError=error;sem.signal() } }
             while sem.wait(timeout:.now()+0.02) == .timedOut { try check() }; if let launchError { throw launchError }; return ["launched":true,"app":name]

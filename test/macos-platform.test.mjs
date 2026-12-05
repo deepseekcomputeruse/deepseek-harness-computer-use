@@ -7,6 +7,7 @@ import {desktopPlatform,selectionModifier,cleanNativeEnvironment} from '../lib/p
 import {controlGroup,createControlSettings} from '../lib/control-settings.js';
 import {assertKeyAllowed,assertNotHardDenied,assertLaunchAllowed} from '../lib/safety.js';
 import {createBrowserSetup,NATIVE_HOST,nativeHostDirectory} from '../lib/browser-setup.js';
+import {assertFilePath} from '../lib/file-tools.js';
 
 test('macOS app bundles and bundle IDs obey the same real app controls',async()=>{
   const settings=createControlSettings({});
@@ -23,11 +24,16 @@ test('macOS app bundles and bundle IDs obey the same real app controls',async()=
 
 test('Command editing shortcuts work only on Mac; launcher shortcuts stay blocked',()=>{
   for(const key of ['Command+a','Command+t','Command+Shift_L+t','Meta_L+l'])assert.doesNotThrow(()=>assertKeyAllowed(key,'darwin'));
-  for(const key of ['Command+space','Command+Tab','Command+Option+Escape','Command+q','Meta_L+Control_L+a'])assert.throws(()=>assertKeyAllowed(key,'darwin'),{code:'hard_denied'});
+  for(const key of ['Command+space','Command+Tab','Command+Option+Escape','Command+q','Meta_L+Control_L+a','Control_L+space','Control_L+Up'])assert.throws(()=>assertKeyAllowed(key,'darwin'),{code:'hard_denied'});
   assert.throws(()=>assertKeyAllowed('Command+a','win32'),{code:'hard_denied'});
   assert.equal(selectionModifier('darwin'),'Command');assert.equal(selectionModifier('win32'),'Control_L');
   assert.equal(desktopPlatform('darwin'),'macos');assert.throws(()=>desktopPlatform('linux'));
   assert.deepEqual(cleanNativeEnvironment({PATH:'/bin',DYLD_INSERT_LIBRARIES:'blocked'},{NODE_OPTIONS:'blocked',ELECTRON_RUN_AS_NODE:'1',HOME:'/Users/test'}),{HOME:'/Users/test',PATH:'/bin'});
+});
+
+test('Mac file tools hand off keychains, TCC permissions and plugin permission files',{skip:process.platform!=='darwin'},()=>{
+  assert.equal(assertFilePath('/Users/test/Documents/example.txt'),'/Users/test/Documents/example.txt');
+  for(const file of ['/Users/test/Library/Keychains/login.keychain-db','/Users/test/Library/Application Support/com.apple.TCC/TCC.db','/Users/test/.ssh/id_ed25519','/Users/test/control-settings.json','/Users/test/integration-token'])assert.throws(()=>assertFilePath(file),{code:'SENSITIVE_FILE_HANDOFF'});
 });
 
 test('Mac browser setup writes per-user manifests for both browsers without registry changes or token leaks',async t=>{

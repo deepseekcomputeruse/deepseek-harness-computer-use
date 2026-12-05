@@ -28,6 +28,10 @@ enum MacRules {
                 throw ToolFailure("hard_denied", "System-wide Command shortcuts are blocked")
             }
         }
+        if tokens.contains(where: { ["control", "ctrl", "control_l"].contains($0) }),
+           !["a", "c", "v", "x", "z", "y", "f", "l", "t", "w", "r", "s"].contains(ordinary[0]) {
+            throw ToolFailure("hard_denied", "System-wide Control shortcuts are blocked")
+        }
         guard !tokens.contains(where: { ["fn", "power", "eject", "win", "windows", "caps_lock"].contains($0) }) else { throw ToolFailure("hard_denied", "System shortcut is blocked") }
         return tokens
     }
