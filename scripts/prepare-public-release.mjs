@@ -11,7 +11,7 @@ const downloads=path.join(root,'artifacts','public-release','downloads');
 if(!fs.existsSync(path.join(stage,'.git')))throw Error('Clone the public repository before staging');
 const files=[];
 const blockedSegments=new Set(['node_modules','bin','obj','.build','.git','artifacts']);
-const allowed=/\.(?:js|mjs|cs|csproj|json|md|html|xml|svg|css)$/i;
+const allowed=/\.(?:js|mjs|cs|csproj|swift|plist|json|md|html|xml|svg|css|yml)$/i;
 function add(relative){
  const source=path.join(root,relative),stat=fs.lstatSync(source);
  if(!stat.isFile()||stat.isSymbolicLink())throw Error('Not a regular source file: '+relative);
@@ -28,6 +28,8 @@ function walk(relative){for(const entry of fs.readdirSync(path.join(root,relativ
  if(entry.isDirectory())walk(next);else if(allowed.test(entry.name))add(next);
 }}
 for(const folder of ['lib','native','skills','locale','test','integrations'])walk(folder);
+if(fs.existsSync(path.join(root,'.github','workflows')))walk('.github/workflows');
+if(fs.existsSync(path.join(root,'docs')))walk('docs');
 // Include exactly the required raster assets rather than arbitrary binary files.
 for(const file of ['assets/plugin-icon.png','assets/plugin-icon.svg','assets/plugin-icon.webp','assets/cover-whale-girl.png','integrations/browser/icon.png','integrations/browser/icon-128.png','integrations/browser/LICENSE','integrations/browser/NOTICE'])add(file);
 for(const entry of fs.readdirSync(path.join(root,'scripts'))){
@@ -43,6 +45,7 @@ add('publishing/build-pages.mjs');walk('publishing/github-public');
 fs.copyFileSync(path.join(root,'publishing','github-public','.nojekyll'),path.join(stage,'publishing','github-public','.nojekyll'));
 fs.copyFileSync(path.join(root,'publishing','github-public','LICENSE'),path.join(stage,'publishing','github-public','LICENSE'));
 fs.copyFileSync(path.join(root,'publishing','github-public','NOTICE'),path.join(stage,'publishing','github-public','NOTICE'));
+if(process.argv.includes('--source-only')){console.log(JSON.stringify({stage,sourceFiles:files.length}));process.exit(0);}
 fs.mkdirSync(downloads,{recursive:true});
 const sourceZip=path.join(downloads,'deepseek-harness-computer-use-source-0.1.0.zip');
 const entries=fs.readdirSync(stage).filter(f=>!blockedSegments.has(f));

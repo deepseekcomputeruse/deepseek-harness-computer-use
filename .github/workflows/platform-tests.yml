@@ -1,0 +1,27 @@
+name: Windows and macOS preview checks
+on:
+  push:
+    branches: [main, macos-support]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  platform:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm run build:settings
+      - run: npm test
+      - if: runner.os == 'Windows'
+        run: npm run test:native
+      - if: runner.os == 'macOS'
+        run: npm run test:mac

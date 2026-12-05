@@ -1,5 +1,10 @@
 # Deepseek Harness Computer Use
 
+**macOS development:** the `macos-support` branch adds an experimental macOS 14+
+backend. See [Mac setup, limitations and hardware acceptance](docs/MACOS.md).
+The published v0.1.0 download remains Windows-only. Mac compatibility is not yet
+certified; native builds and hardware acceptance are tracked separately.
+
 Free, open-source Windows computer-use plugin and Chrome/Edge browser companion
 for DeepSeek Harness. MIT licensed, including the upstream notices in LICENSE
 and NOTICE. Maintained by deepseekcomputeruse; based on STARDUSTLC666's

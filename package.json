@@ -1,7 +1,7 @@
 {
   "name": "dsh-computer-use-local",
-  "version": "0.1.0",
-  "description": "Local Windows computer-use plugin for DeepSeek Harness with visible pointer motion and a blue activity border.",
+  "version": "0.2.0-alpha.1",
+  "description": "Windows computer use with an experimental macOS backend and a shared Chrome/Edge companion.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -38,7 +38,9 @@
     "test",
     "integrations",
     "native/NativeFiles.cs",
-    "native/BrowserConnector.cs"
+    "native/BrowserConnector.cs",
+    "native/macos",
+    "docs/MACOS.md"
   ],
   "scripts": {
     "build": "node scripts/build-settings-ui.mjs && node lib/build.mjs",
@@ -50,14 +52,16 @@
     "build:icon": "node scripts/render-plugin-icon.mjs",
     "prepare:office": "node scripts/prepare-office.mjs",
     "prepare:browser": "node scripts/prepare-browser.mjs",
-    "package:chrome": "node scripts/package-chrome-extension.mjs"
+    "package:chrome": "node scripts/package-chrome-extension.mjs",
+    "test:mac": "node scripts/test-macos.mjs"
   },
   "dsh": {
     "manifestVersion": 1,
     "bundle": {
       "patch": "./cordis.patch.yml",
       "platforms": [
-        "win32"
+        "win32",
+        "darwin"
       ]
     },
     "client": {
@@ -92,12 +96,20 @@
   ],
   "license": "MIT",
   "author": "STARDUSTLC666",
-  "contributors": ["deepseekcomputeruse"],
-  "repository": { "type": "git", "url": "https://github.com/deepseekcomputeruse/deepseek-harness-computer-use.git" },
+  "contributors": [
+    "deepseekcomputeruse"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/deepseekcomputeruse/deepseek-harness-computer-use.git"
+  },
   "homepage": "https://deepseekcomputeruse.github.io/deepseek-harness-computer-use/",
-  "bugs": { "url": "https://github.com/deepseekcomputeruse/deepseek-harness-computer-use/issues" },
+  "bugs": {
+    "url": "https://github.com/deepseekcomputeruse/deepseek-harness-computer-use/issues"
+  },
   "os": [
-    "win32"
+    "win32",
+    "darwin"
   ],
   "dependencies": {},
   "packageManager": "pnpm@11.7.0",
