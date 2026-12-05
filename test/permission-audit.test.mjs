@@ -17,7 +17,7 @@ test('ordinary Chrome and Explorer titles can mention Codex without becoming the
   for(const [id,title] of [['chrome.exe','Codex documentation'],['explorer.exe','CODEX'],['winword.exe','Codex research.docx']])assert.doesNotThrow(()=>assertNotHardDenied({app:{id,name:id},title,className:'Chrome_WidgetWin_1'}));
   assert.throws(()=>assertNotHardDenied({app:{id:'OpenAI.Codex_2p2nqsd0c76g0!App'},title:'ChatGPT'}),{code:'hard_denied'});
 });
-test('Windows path aliases cannot bypass credential and permission-file handoffs',()=>{
+test('Windows path aliases cannot bypass credential and permission-file handoffs',{skip:process.platform!=='win32'},()=>{
   for(const p of ['C:\\fixture\\control-settings.json.','C:\\fixture\\grants.json ','C:\\fixture\\.env::$DATA','C:\\fixture\\safe.txt:secret','//?/C:/fixture/file.txt'])assert.throws(()=>assertFilePath(p),/HANDOFF|absolute ordinary/);
   assert.equal(assertFilePath('C:\\fixture\\ordinary.txt'),'C:\\fixture\\ordinary.txt');
 });

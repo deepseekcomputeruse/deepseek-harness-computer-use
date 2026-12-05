@@ -5,6 +5,7 @@ import {buildIntegrationTools} from '../lib/integration-tools.js';
 import {resolveConfig} from '../lib/config.js';
 import {createControlSettings} from '../lib/control-settings.js';
 import {pageAction} from '../integrations/browser/page-actions.js';
+import {selectionModifier} from '../lib/platform.js';
 
 test('search submits with native keys only after focus/value verification; Escape stops the sequence',async()=>{
   const win={id:1,title:'Shop - Google Chrome',app:{id:'chrome.exe'}},calls=[];
@@ -23,7 +24,7 @@ test('search submits with native keys only after focus/value verification; Escap
   };
   const input={input:{action:'search',args:{tabId:7,pageToken:'p',nodeId:'1',value:'2TB SSD'}},client:{kind:'chrome'},command,exec:{signal:controller.signal}};
   const result=await run(input);assert.equal(result.searched,true);assert.equal(result.completion.specificationsVerified,false);
-  assert.deepEqual(calls.filter(c=>c.name==='press_key').map(c=>c.args.key),['Control_L+a','Return']);assert.deepEqual(commands,['prepare','resolve','verifySearch','after']);
+  assert.deepEqual(calls.filter(c=>c.name==='press_key').map(c=>c.args.key),[selectionModifier()+'+a','Return']);assert.deepEqual(commands,['prepare','resolve','verifySearch','after']);
   calls.length=0;stop=true;await assert.rejects(run(input),{code:'cancelled_by_user'});
   assert.ok(!calls.some(c=>c.name==='press_key'&&c.args.key==='Return'));
 });

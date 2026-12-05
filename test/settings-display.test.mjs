@@ -30,7 +30,7 @@ test('app icons resolve installed executable resources for known apps and custom
   const dir=await fs.mkdtemp(path.join(os.tmpdir(),'dsh-app-icons-'));t.after(()=>fs.rm(dir,{recursive:true,force:true}));
   const chrome=path.join(dir,'Google','Chrome','Application','chrome.exe'),word=path.join(dir,'Microsoft Office','root','Office16','WINWORD.EXE'),custom=path.join(dir,'custom.exe');
   for(const file of [chrome,word,custom]){await fs.mkdir(path.dirname(file),{recursive:true});await fs.writeFile(file,'fixture');}
-  let requested;const icons=await resolveAppIcons({applicationIcons:async paths=>{requested=paths;return Object.fromEntries(paths.map(file=>[file,'data:image/png;base64,'+Buffer.from(path.basename(file)).toString('base64')]));}},[{id:'Custom.App!Main',executablePath:custom}],{ProgramFiles:dir});
+  let requested;const icons=await resolveAppIcons({applicationIcons:async paths=>{requested=paths;return Object.fromEntries(paths.map(file=>[file,'data:image/png;base64,'+Buffer.from(path.basename(file)).toString('base64')]));}},[{id:'Custom.App!Main',executablePath:custom}],{ProgramFiles:dir},'win32');
   assert.ok(requested.includes(chrome));assert.ok(requested.includes(word));assert.ok(requested.includes(custom));assert.ok(icons.chrome);assert.ok(icons.word);assert.ok(icons['custom.app!main']);assert.equal(icons.edge,undefined);
 });
 test('plugin settings omit the separate always-allowed list and revoke buttons',()=>{

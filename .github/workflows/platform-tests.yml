@@ -23,5 +23,5 @@ jobs:
       - run: npm test
       - if: runner.os == 'Windows'
         run: npm run test:native
-      - if: runner.os == 'macOS'
+      - if: always() && runner.os == 'macOS'
         run: npm run test:mac
