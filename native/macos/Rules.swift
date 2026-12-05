@@ -13,7 +13,7 @@ enum MacRules {
     static func physicalEscape(key: Int64, sourceState: Int64, sourcePID: Int64, tag: Int64) -> Bool {
         key == 53 && sourceState == 1 && sourcePID == 0 && tag != injectedTag
     }
-    static let deniedIdentities = ["com.apple.terminal", "com.googlecode.iterm2", "com.apple.systempreferences", "com.apple.systemsettings", "com.apple.keychainaccess", "com.apple.securityagent", "com.apple.loginwindow", "com.apple.spotlight", "com.apple.automator", "com.apple.scripteditor", "com.apple.shortcuts", "com.mitchellh.ghostty", "dev.warp", "1password", "bitwarden", "keepass", "lastpass", "codex", "chatgpt", "deepseek harness", "deepseek-harness"]
+    static let deniedIdentities = ["com.apple.terminal", "com.googlecode.iterm2", "com.apple.systempreferences", "com.apple.systemsettings", "com.apple.keychainaccess", "com.apple.passwords", "com.apple.securityagent", "com.apple.loginwindow", "com.apple.spotlight", "com.apple.automator", "com.apple.scripteditor", "com.apple.shortcuts", "com.mitchellh.ghostty", "dev.warp", "com.github.wez.wezterm", "net.kovidgoyal.kitty", "org.alacritty", "1password", "bitwarden", "keepass", "lastpass", "codex", "chatgpt", "deepseek harness", "deepseek-harness"]
     static func appAllowed(_ identity: String) -> Bool {
         !deniedIdentities.contains { identity.lowercased().contains($0) }
     }

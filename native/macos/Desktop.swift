@@ -157,7 +157,7 @@ final class Desktop {
     func resolve(_ params: Object) throws -> MacWindow {
         guard let ref = params["window"] as? Object, let number = ref["id"] as? NSNumber,
               let window = windows().first(where: { $0.id == number.uint32Value }) else { throw ToolFailure("WINDOW_NOT_FOUND", "Choose a current window from list_windows") }
-        guard MacRules.appAllowed(window.identity + " " + (window.app.localizedName ?? "")) else { throw ToolFailure("hard_denied", "This application requires manual control") }
+        guard MacRules.appAllowed(window.identity + " " + (window.app.localizedName ?? "") + " " + (window.app.bundleIdentifier ?? "")) else { throw ToolFailure("hard_denied", "This application requires manual control") }
         if requireApproval && !approvals.contains(window.identity.lowercased()) { throw ToolFailure("app_not_approved", "Approve the application through the plugin before accessing its window") }
         return window
     }

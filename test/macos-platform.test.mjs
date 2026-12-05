@@ -19,6 +19,8 @@ test('macOS app bundles and bundle IDs obey the same real app controls',async()=
   await assert.rejects(settings.assertAllowed({id:'/Applications/Microsoft Edge.app'}),{code:'APP_CONTROL_DISABLED'});
   await settings.setMode('full');await settings.assertAllowed({id:'/Applications/Microsoft Edge.app'});
   assert.throws(()=>assertLaunchAllowed('com.apple.Terminal'),{code:'hard_denied'});
+  assert.throws(()=>assertNotHardDenied({app:{id:'/Applications/Renamed.app',name:'Editor',bundleId:'com.apple.Terminal'}}),{code:'hard_denied'});
+  assert.equal(controlGroup({id:'/Applications/Renamed.app',bundleId:'com.google.Chrome'}),'chrome');
   for(const app of ['com.apple.systempreferences','com.apple.KeychainAccess','com.googlecode.iterm2'])assert.throws(()=>assertNotHardDenied({app:{id:app}}),{code:'hard_denied'});
 });
 
