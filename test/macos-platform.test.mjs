@@ -25,7 +25,7 @@ test('macOS app bundles and bundle IDs obey the same real app controls',async()=
 });
 
 test('Command editing shortcuts work only on Mac; launcher shortcuts stay blocked',()=>{
-  for(const key of ['Command+a','Command+t','Command+Shift_L+t','Meta_L+l'])assert.doesNotThrow(()=>assertKeyAllowed(key,'darwin'));
+  for(const key of ['Command+a','Command+t','Command+Shift_L+t','Command+Shift_L+g','Meta_L+l'])assert.doesNotThrow(()=>assertKeyAllowed(key,'darwin'));
   for(const key of ['Command+space','Command+Tab','Command+Option+Escape','Command+q','Meta_L+Control_L+a','Control_L+space','Control_L+Up'])assert.throws(()=>assertKeyAllowed(key,'darwin'),{code:'hard_denied'});
   assert.throws(()=>assertKeyAllowed('Command+a','win32'),{code:'hard_denied'});
   assert.equal(selectionModifier('darwin'),'Command');assert.equal(selectionModifier('win32'),'Control_L');

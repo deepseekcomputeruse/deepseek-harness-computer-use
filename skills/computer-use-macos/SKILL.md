@@ -32,7 +32,8 @@ and scrollY/scrollX as wheel notches; positive scrollY is down. Stop on ambiguou
 targets, changed windows, stale snapshots, lost focus or unexpected results.
 
 Use Command+a/t/l for normal Mac editing/browser shortcuts, Return to submit,
-and ordinary text through type_text. Only approved in-app Command combinations
+and ordinary text through type_text. In Finder, Command+Shift_L+g opens the
+ordinary Go to Folder field for visible folder navigation. Only approved in-app Command combinations
 are allowed. System-wide shortcuts (Command+Space, Command+Tab, Command+Option+
 Escape), shells, launchers, credential managers, authentication/elevation
 dialogs, System Settings and assistant apps require manual use. Full mode never

@@ -32,7 +32,7 @@ enum MacRules {
         guard !tokens.isEmpty, ordinary.count == 1 else { throw ToolFailure("invalid_arguments", "Use one key with optional modifiers") }
         if command {
             guard !tokens.contains(where: { ["alt", "alt_l", "option", "control", "ctrl", "control_l"].contains($0) }),
-                  ["a", "c", "v", "x", "z", "y", "f", "l", "t", "w", "r", "s", "plus", "minus", "0"].contains(ordinary[0]) else {
+                  ["a", "c", "v", "x", "z", "y", "f", "g", "l", "t", "w", "r", "s", "plus", "minus", "0"].contains(ordinary[0]) else {
                 throw ToolFailure("hard_denied", "System-wide Command shortcuts are blocked")
             }
         }
