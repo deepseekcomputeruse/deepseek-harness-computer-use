@@ -55,12 +55,13 @@ final class EscapeMonitor {
 final class BorderView: NSView {
     override var isOpaque: Bool { false }
     override func draw(_ dirtyRect: NSRect) {
-        let width: CGFloat = 32
+        let width = CGFloat(MacRules.borderDepth)
+        NSGraphicsContext.current?.shouldAntialias = false
         for i in stride(from: width, through: 0, by: -1) {
-            let alpha = 0.7 * pow(1 - i / width, 2.2)
-            NSColor(calibratedRed: 0.02 + i / width * 0.25, green: 0.35 + i / width * 0.25, blue: 1, alpha: alpha).setStroke()
+            let (red,green,blue,alpha) = MacRules.borderColor(Double(i))
+            NSColor(calibratedRed: red, green: green, blue: blue, alpha: alpha).setStroke()
             let r = bounds.insetBy(dx: i + 0.5, dy: i + 0.5)
-            let p = NSBezierPath(rect: r); p.lineWidth = 1.5; p.stroke()
+            let p = NSBezierPath(rect: r); p.lineWidth = 1; p.stroke()
         }
     }
 }
@@ -80,10 +81,11 @@ final class ActivityOverlay {
             panel.contentView = view
             if screen == NSScreen.main {
                 let label = NSTextField(labelWithString: "DeepSeek is using your computer  ·  Esc to stop")
-                label.font = .systemFont(ofSize: 18, weight: .semibold); label.textColor = .white; label.alignment = .center
-                let box = NSView(frame: NSRect(x: (view.bounds.width - 580) / 2, y: view.bounds.height - 86, width: 580, height: 58))
+                label.font = .systemFont(ofSize: 22, weight: .medium); label.textColor = .white; label.alignment = .center
+                let bannerWidth = min(720,view.bounds.width-48), bannerHeight = CGFloat(MacRules.bannerHeight)
+                let box = NSView(frame: NSRect(x: (view.bounds.width - bannerWidth) / 2, y: view.bounds.height - bannerHeight - 28, width: bannerWidth, height: bannerHeight))
                 box.wantsLayer = true; box.layer?.backgroundColor = NSColor(calibratedRed: 0.02, green: 0.32, blue: 0.88, alpha: 1).cgColor; box.layer?.cornerRadius = 9
-                label.frame = NSRect(x: 12, y: 17, width: 556, height: 25); box.addSubview(label); view.addSubview(box)
+                label.frame = NSRect(x: 12, y: (bannerHeight-30)/2, width: bannerWidth-24, height: 30); box.addSubview(label); view.addSubview(box)
             }
             panel.orderFrontRegardless(); panels.append(panel)
         }

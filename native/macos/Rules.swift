@@ -8,6 +8,14 @@ struct ToolFailure: Error {
 
 enum MacRules {
     static let injectedTag: Int64 = 0x4453484355
+    static let borderDepth = 72
+    static let bannerHeight = 72
+    // Same ramp as native/OverlayVisuals.cs; the Mac panel uses logical points.
+    static func borderColor(_ inward: Double, phase: Double = 1) -> (Double, Double, Double, Double) {
+        guard inward >= 0 && inward < Double(borderDepth) else { return (0,0,0,0) }
+        let t = inward / Double(borderDepth), light = pow(t,0.7)
+        return ((8+112*light)/255,(76+132*light)/255,(174+81*light)/255,(0.92+0.08*phase)*pow(1-t,2.1))
+    }
     // A private CGEventSource is used for every owned event. Neither our events
     // nor another process's posted events count as a physical Escape.
     static func physicalEscape(key: Int64, sourceState: Int64, sourcePID: Int64, tag: Int64) -> Bool {
