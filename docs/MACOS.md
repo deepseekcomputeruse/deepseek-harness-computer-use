@@ -56,7 +56,8 @@ helper with a stable update identity and verify fresh-install and update behavio
 This is not yet a zero-configuration consumer Mac installer.
 
 Audio recording, cropped/multiple/transient-window screenshots, modifier clicks
-and modifier drags are not implemented on Mac. Unsupported operations return an
+and modifier drags, accessibility secondary actions, and showing windows without
+activation are not implemented on Mac. Unsupported operations return an
 explicit error; the helper does not pretend they succeeded. Ordinary clicks,
 typing, keys, scrolls and left-button drags have native implementations awaiting
 real desktop acceptance. Browser profiles must already be selected/paired; CLI

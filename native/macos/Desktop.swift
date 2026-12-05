@@ -364,12 +364,13 @@ final class Desktop {
         let window = try resolve(p)
         if method == "get_window" { return ["window":window.object] }
         if method == "get_window_state" { return try observe(window,p) }
+        if method == "show_window" { throw ToolFailure("unsupported_operation","Showing a Mac window without activation is not implemented; use activate_window for an explicitly foreground action") }
         if method == "mouse_move" && p["useSystemPointer"] as? Bool != true {
             let target = try point(p,window)
             return ["dispatched":false,"systemPointerMoved":false,"x":target.x,"y":target.y]
         }
         monitor.resetInterruption(); try activate(window)
-        if method == "activate_window" || method == "show_window" { return ["activated":true,"window":window.object] }
+        if method == "activate_window" { return ["activated":true,"window":window.object] }
         _ = try fresh(window)
         defer { releaseInput() }
         switch method {
